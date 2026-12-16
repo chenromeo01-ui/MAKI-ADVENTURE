@@ -1,0 +1,8 @@
+{
+  "appId": "mg.vitamalagasy.makiadventure",
+  "appName": "MAKI ADVENTURE",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
