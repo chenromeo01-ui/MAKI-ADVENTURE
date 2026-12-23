@@ -23,6 +23,7 @@ func _ready() -> void:
 	_ensure_input_actions()
 	floor_snap_length = 0.28
 	motion_mode = CharacterBody3D.MOTION_MODE_GROUNDED
+	_build_placeholder_lemur()
 
 func _physics_process(delta: float) -> void:
 	var input_vec := _get_move_input()
@@ -112,3 +113,38 @@ func _add_key_action(action: String, keys: Array) -> void:
 			var event := InputEventKey.new()
 			event.physical_keycode = keycode
 			InputMap.action_add_event(action, event)
+
+func _build_placeholder_lemur() -> void:
+	var body := get_node_or_null("VisualPivot/Body") as MeshInstance3D
+	var head := get_node_or_null("VisualPivot/Head") as MeshInstance3D
+	var cape := get_node_or_null("VisualPivot/Cape") as MeshInstance3D
+	if body:
+		body.material_override = _mat(Color(0.30, 0.29, 0.27))
+	if head:
+		head.material_override = _mat(Color(0.35, 0.34, 0.31))
+	if cape:
+		cape.material_override = _mat(Color(0.72, 0.08, 0.06))
+	for side in [-1.0, 1.0]:
+		var ear := MeshInstance3D.new()
+		var ear_mesh := SphereMesh.new()
+		ear_mesh.radius = 0.22
+		ear_mesh.height = 0.44
+		ear.mesh = ear_mesh
+		ear.material_override = _mat(Color(0.12, 0.12, 0.12))
+		ear.position = Vector3(side * 0.38, 1.92, 0.0)
+		visual_pivot.add_child(ear)
+	for i in range(7):
+		var segment := MeshInstance3D.new()
+		var segment_mesh := SphereMesh.new()
+		segment_mesh.radius = 0.19
+		segment_mesh.height = 0.38
+		segment.mesh = segment_mesh
+		segment.material_override = _mat(Color(0.93, 0.90, 0.78) if i % 2 == 0 else Color(0.10, 0.10, 0.10))
+		segment.position = Vector3(0.0, 0.48 + sin(float(i) * 0.42) * 0.28, 0.52 + float(i) * 0.30)
+		segment.scale = Vector3(0.92, 0.92, 1.12)
+		visual_pivot.add_child(segment)
+
+func _mat(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	return material
