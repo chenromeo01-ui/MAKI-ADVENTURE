@@ -1,35 +1,23 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/hautes_terres_env.gd" id="1_env"]
-[ext_resource type="Script" path="res://scripts/world1_hautes_terres_3d.gd" id="2_world"]
-[ext_resource type="Script" path="res://scripts/maki_corridor_3d.gd" id="3_player"]
-[ext_resource type="Script" path="res://scripts/corridor_camera_3d.gd" id="4_camera"]
-[ext_resource type="Script" path="res://scripts/hud_tactile_3d.gd" id="5_hud"]
+[ext_resource type="Script" path="res://scripts/maki_corridor_3d.gd" id="2_player"]
+[ext_resource type="Script" path="res://scripts/corridor_camera_3d.gd" id="3_camera"]
+[ext_resource type="Script" path="res://scripts/hud_tactile_3d.gd" id="4_hud"]
+[ext_resource type="PackedScene" path="res://scenes/maki_rig_3d.tscn" id="5_rig"]
+[ext_resource type="Script" path="res://scripts/corridor_course_3d.gd" id="6_course"]
+[ext_resource type="Script" path="res://scripts/hautes_terres_props_3d.gd" id="7_props"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
 radius = 0.42
 height = 1.8
 
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
-radius = 0.42
-height = 1.55
-
-[sub_resource type="SphereMesh" id="SphereMesh_head"]
-radius = 0.48
-height = 0.96
-
-[sub_resource type="BoxMesh" id="BoxMesh_cape"]
-size = Vector3(0.72, 0.9, 0.12)
-
 [node name="World1HautesTerres3D" type="Node3D"]
 script = ExtResource("1_env")
 
-[node name="WorldGeometry" type="Node3D" parent="."]
-script = ExtResource("2_world")
-
 [node name="Maki" type="CharacterBody3D" parent="."]
 position = Vector3(0, 0.05, 2)
-script = ExtResource("3_player")
+script = ExtResource("2_player")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Maki"]
 position = Vector3(0, 0.9, 0)
@@ -37,23 +25,19 @@ shape = SubResource("CapsuleShape_player")
 
 [node name="VisualPivot" type="Node3D" parent="Maki"]
 
-[node name="Body" type="MeshInstance3D" parent="Maki/VisualPivot"]
-position = Vector3(0, 0.9, 0)
-mesh = SubResource("CapsuleMesh_body")
+[node name="MakiRig3D" parent="Maki/VisualPivot" instance=ExtResource("5_rig")]
 
-[node name="Head" type="MeshInstance3D" parent="Maki/VisualPivot"]
-position = Vector3(0, 1.8, -0.02)
-mesh = SubResource("SphereMesh_head")
+[node name="Course" type="Node3D" parent="."]
+script = ExtResource("6_course")
 
-[node name="Cape" type="MeshInstance3D" parent="Maki/VisualPivot"]
-position = Vector3(0, 1.05, 0.28)
-mesh = SubResource("BoxMesh_cape")
+[node name="Props" type="Node3D" parent="."]
+script = ExtResource("7_props")
 
 [node name="Camera3D" type="Camera3D" parent="."]
 position = Vector3(0, 5.8, 11)
-script = ExtResource("4_camera")
+script = ExtResource("3_camera")
 target_path = NodePath("../Maki")
 
 [node name="HUD" type="CanvasLayer" parent="."]
-script = ExtResource("5_hud")
+script = ExtResource("4_hud")
 player_path = NodePath("../Maki")
