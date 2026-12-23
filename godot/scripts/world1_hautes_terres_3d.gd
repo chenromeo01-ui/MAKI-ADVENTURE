@@ -18,6 +18,9 @@ func _ready() -> void:
 	_build_corridor()
 	_build_village()
 	_build_collectibles()
+	var player := get_parent().get_node_or_null("Maki")
+	if player and player.has_signal("attack_requested"):
+		player.attack_requested.connect(_on_player_attack)
 
 func _build_corridor() -> void:
 	for i in range(9):
@@ -36,6 +39,9 @@ func _build_corridor() -> void:
 	_add_tree(Vector3(9.0, 0.0, -43.0))
 	_add_zebu(Vector3(2.6, 0.55, -31.0))
 	_add_chameleon(Vector3(5.2, 1.05, -39.0))
+	_add_crate(Vector3(-2.8, 0.65, -8.0), false)
+	_add_crate(Vector3(3.0, 0.65, -25.0), false)
+	_add_crate(Vector3(-4.0, 0.65, -34.0), true)
 
 func _add_platform(pos: Vector3, size: Vector3) -> void:
 	var body := StaticBody3D.new()
@@ -151,10 +157,50 @@ func _build_collectibles() -> void:
 	for i in range(5):
 		_add_collectible(Vector3(-3.8 + i * 1.8, 1.45, -31.0), "ariary")
 
+func _add_crate(pos: Vector3, mystery: bool) -> void:
+	var crate := StaticBody3D.new()
+	crate.position = pos
+	crate.add_to_group("breakable_crate")
+	add_child(crate)
+	var body_mesh := BoxMesh.new()
+	body_mesh.size = Vector3(1.15, 1.15, 1.15)
+	var body_visual := MeshInstance3D.new()
+	body_visual.mesh = body_mesh
+	body_visual.material_override = _make_material(Color(0.95, 0.57, 0.06) if mystery else _wood.albedo_color)
+	crate.add_child(body_visual)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(1.15, 1.15, 1.15)
+	collision.shape = shape
+	crate.add_child(collision)
+	var mark := Label3D.new()
+	mark.text = "?" if mystery else "X"
+	mark.font_size = 64
+	mark.pixel_size = 0.012
+	mark.position = Vector3(0, 0, 0.59)
+	mark.modulate = Color(1.0, 0.95, 0.65)
+	crate.add_child(mark)
+
+func _on_player_attack() -> void:
+	var player := get_parent().get_node_or_null("Maki") as Node3D
+	if player == null:
+		return
+	var nearest: Node3D
+	var nearest_distance := 3.0
+	for candidate in get_tree().get_nodes_in_group("breakable_crate"):
+		if not is_instance_valid(candidate):
+			continue
+		var distance := player.global_position.distance_to(candidate.global_position)
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest = candidate
+	if nearest:
+		nearest.queue_free()
+
 func _add_collectible(pos: Vector3, kind: String) -> void:
 	var item := Area3D.new()
 	item.set_script(COLLECTIBLE_SCRIPT)
-	item.kind = kind
+	item.set("kind", kind)
 	item.position = pos
 	add_child(item)
 	var mesh := MeshInstance3D.new()
