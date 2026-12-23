@@ -37,6 +37,10 @@ func _physics_process(delta: float) -> void:
 
 	if Input.is_action_just_pressed("maki_jump"):
 		trigger_jump()
+	if Input.is_action_just_pressed("maki_attack"):
+		trigger_attack()
+	if Input.is_action_just_pressed("maki_weapon"):
+		trigger_weapon()
 	if jump_buffer_timer > 0.0:
 		if is_on_floor():
 			velocity.y = jump_velocity
