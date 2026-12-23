@@ -6,6 +6,7 @@ var counters_label: Label
 var _pressed_dirs: Dictionary = {}
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	player = get_node_or_null(player_path) as MakiCorridor3D
 	_build_hud()
 	if player:
@@ -44,7 +45,10 @@ func _build_hud() -> void:
 	var help := Label.new()
 	help.text = "ZQSD / FLÈCHES : se déplacer   |   ESPACE : sauter   |   SHIFT : courir   |   ÉCHAP : pause"
 	help.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	help.position = Vector2(0, -34)
+	help.offset_left = 0
+	help.offset_right = 0
+	help.offset_top = -42
+	help.offset_bottom = -12
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	help.add_theme_color_override("font_color", Color.WHITE)
 	help.add_theme_font_size_override("font_size", 13)
@@ -54,10 +58,10 @@ func _build_hud() -> void:
 	dpad.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	dpad.position = Vector2(28, -210)
 	root.add_child(dpad)
-	_add_direction_button(dpad, "▲", Vector2(64, 0), Vector2.UP)
+	_add_direction_button(dpad, "▲", Vector2(64, 0), Vector2(0, 1))
 	_add_direction_button(dpad, "◀", Vector2(0, 64), Vector2.LEFT)
 	_add_direction_button(dpad, "▶", Vector2(128, 64), Vector2.RIGHT)
-	_add_direction_button(dpad, "▼", Vector2(64, 128), Vector2.DOWN)
+	_add_direction_button(dpad, "▼", Vector2(64, 128), Vector2(0, -1))
 
 	var actions := Control.new()
 	actions.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
