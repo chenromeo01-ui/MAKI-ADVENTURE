@@ -15,6 +15,8 @@ func _ready() -> void:
 	_make_gardens()
 	_make_zebu()
 	_make_chameleon()
+	_make_distant_mountains()
+	_make_rice_terraces()
 
 func _process(delta: float) -> void:
 	_time += delta
@@ -214,3 +216,45 @@ func _make_chameleon() -> void:
 		_ball(root, "ChameleonPupil", Vector3(side * 0.18, 0.28, -0.62), 0.045, "wood")
 		_box(root, "ChameleonLeg", Vector3(side * 0.32, -0.12, 0.08), Vector3(0.12, 0.22, 0.12), "leaf")
 	_ball(root, "ChameleonTail", Vector3(0.0, 0.1, 0.55), 0.13, "leaf", Vector3(0.7, 0.7, 2.2))
+
+func _make_distant_mountains() -> void:
+	var mountain_material: StandardMaterial3D = _mat_return("mountain", Color(0.28, 0.42, 0.53))
+	var ridge_material: StandardMaterial3D = _mat_return("ridge", Color(0.40, 0.54, 0.62))
+	for i: int in range(9):
+		var x: float = -32.0 + float(i) * 8.0
+		var z: float = -66.0 - float(i % 3) * 3.0
+		var mountain: MeshInstance3D = MeshInstance3D.new()
+		var mesh: CylinderMesh = CylinderMesh.new()
+		mesh.top_radius = 0.0
+		mesh.bottom_radius = 1.0
+		mesh.height = 1.0
+		mountain.mesh = mesh
+		mountain.material_override = ridge_material if i % 3 == 0 else mountain_material
+		mountain.position = Vector3(x, 7.0, z)
+		mountain.scale = Vector3(8.0, 14.0 + float(i % 4) * 2.0, 5.0)
+		mountain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mountain)
+
+func _make_rice_terraces() -> void:
+	var soil: StandardMaterial3D = _mat_return("terrace_soil", Color(0.40, 0.15, 0.065))
+	var paddy: StandardMaterial3D = _mat_return("terrace_green", Color(0.20, 0.47, 0.10))
+	for row: int in range(8):
+		var z: float = -17.0 - float(row) * 5.7
+		var y: float = 0.10 + float(row) * 0.18
+		for side: float in [-1.0, 1.0]:
+			var x: float = side * (10.2 + float(row) * 1.25)
+			var width: float = 6.8 + float(row) * 0.45
+			var earth: MeshInstance3D = _box(self, "TerraceRedEarth", Vector3(x, y - 0.28, z), Vector3(width, 0.62, 4.6), "brick")
+			earth.material_override = soil
+			var green: MeshInstance3D = _box(self, "TerraceGrassTop", Vector3(x, y + 0.06, z), Vector3(width + 0.12, 0.16, 4.72), "leaf2")
+			green.material_override = paddy
+			green.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func _mat_return(key: String, color: Color) -> StandardMaterial3D:
+	if _m.has(key):
+		return _m[key] as StandardMaterial3D
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 1.0
+	_m[key] = material
+	return material
