@@ -3,8 +3,7 @@ extends CanvasLayer
 @export var player_path: NodePath
 var player: MakiCorridor3D
 var counters_label: Label
-var _move := Vector2.ZERO
-var _pressed_dirs := {}
+var _pressed_dirs: Dictionary = {}
 
 func _ready() -> void:
 	player = get_node_or_null(player_path) as MakiCorridor3D
@@ -37,9 +36,10 @@ func _build_hud() -> void:
 	subtitle.add_theme_font_size_override("font_size", 12)
 	box.add_child(subtitle)
 
-	var pause := _make_button("Ⅱ", Vector2(-78, 18), Vector2(56, 48), root)
+	var pause := _make_button("Ⅱ", Vector2.ZERO, Vector2(56, 48), root)
 	pause.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	pause.pressed.connect(func(): get_tree().paused = not get_tree().paused)
+	pause.position = Vector2(-78, 18)
+	pause.pressed.connect(_on_pause_pressed)
 
 	var help := Label.new()
 	help.text = "ZQSD / FLÈCHES : se déplacer   |   ESPACE : sauter   |   SHIFT : courir   |   ÉCHAP : pause"
@@ -51,8 +51,8 @@ func _build_hud() -> void:
 	root.add_child(help)
 
 	var dpad := Control.new()
-	dpad.position = Vector2(28, -210)
 	dpad.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	dpad.position = Vector2(28, -210)
 	root.add_child(dpad)
 	_add_direction_button(dpad, "▲", Vector2(64, 0), Vector2.UP)
 	_add_direction_button(dpad, "◀", Vector2(0, 64), Vector2.LEFT)
@@ -64,14 +64,14 @@ func _build_hud() -> void:
 	actions.position = Vector2(-252, -166)
 	root.add_child(actions)
 	var weapon := _make_button("ARME", Vector2(0, 0), Vector2(112, 48), actions)
-	weapon.pressed.connect(func(): if player: player.trigger_weapon())
+	weapon.pressed.connect(_on_weapon_pressed)
 	var jump := _make_button("SAUT", Vector2(124, 0), Vector2(112, 48), actions)
-	jump.pressed.connect(func(): if player: player.trigger_jump())
+	jump.pressed.connect(_on_jump_pressed)
 	var attack := _make_button("ATTAQUE", Vector2(0, 58), Vector2(112, 48), actions)
-	attack.pressed.connect(func(): if player: player.trigger_attack())
+	attack.pressed.connect(_on_attack_pressed)
 	var sprint := _make_button("SPRINT", Vector2(124, 58), Vector2(112, 48), actions)
-	sprint.button_down.connect(func(): if player: player.set_touch_sprint(true))
-	sprint.button_up.connect(func(): if player: player.set_touch_sprint(false))
+	sprint.button_down.connect(_on_sprint_down)
+	sprint.button_up.connect(_on_sprint_up)
 
 func _make_button(text_value: String, pos: Vector2, size: Vector2, parent: Control) -> Button:
 	var button := Button.new()
@@ -99,18 +99,49 @@ func _button_style(color: Color) -> StyleBox:
 
 func _add_direction_button(parent: Control, caption: String, pos: Vector2, direction: Vector2) -> void:
 	var button := _make_button(caption, pos, Vector2(58, 54), parent)
-	button.button_down.connect(func(): _pressed_dirs[direction] = true; _refresh_move())
-	button.button_up.connect(func(): _pressed_dirs.erase(direction); _refresh_move())
+	button.button_down.connect(_on_direction_down.bind(direction))
+	button.button_up.connect(_on_direction_up.bind(direction))
+
+func _on_direction_down(direction: Vector2) -> void:
+	_pressed_dirs[direction] = true
+	_refresh_move()
+
+func _on_direction_up(direction: Vector2) -> void:
+	_pressed_dirs.erase(direction)
+	_refresh_move()
 
 func _refresh_move() -> void:
-	_move = Vector2.ZERO
+	var movement := Vector2.ZERO
 	for direction in _pressed_dirs.keys():
-		_move += direction
+		movement += direction
 	if player:
-		player.set_touch_move(_move.limit_length(1.0))
+		player.set_touch_move(movement.limit_length(1.0))
 
 func _on_counters_changed(akondro: int, ariary: int) -> void:
 	counters_label.text = "AKONDRO : %02d     ARIARY : %d" % [akondro, ariary]
+
+func _on_pause_pressed() -> void:
+	get_tree().paused = not get_tree().paused
+
+func _on_weapon_pressed() -> void:
+	if player:
+		player.trigger_weapon()
+
+func _on_jump_pressed() -> void:
+	if player:
+		player.trigger_jump()
+
+func _on_attack_pressed() -> void:
+	if player:
+		player.trigger_attack()
+
+func _on_sprint_down() -> void:
+	if player:
+		player.set_touch_sprint(true)
+
+func _on_sprint_up() -> void:
+	if player:
+		player.set_touch_sprint(false)
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
