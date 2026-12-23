@@ -18,12 +18,12 @@ var akondro := 0
 var ariary := 0
 var health := 3
 @onready var visual_pivot: Node3D = $VisualPivot
+@onready var maki_rig: MakiRig3D = $VisualPivot/MakiRig3D
 
 func _ready() -> void:
 	_ensure_input_actions()
 	floor_snap_length = 0.28
 	motion_mode = CharacterBody3D.MOTION_MODE_GROUNDED
-	_build_placeholder_lemur()
 
 func _physics_process(delta: float) -> void:
 	var input_vec := _get_move_input()
@@ -52,6 +52,8 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	global_position.x = clampf(global_position.x, -lane_clamp_x, lane_clamp_x)
 
+	if maki_rig:
+		maki_rig.update_anim(Vector2(velocity.x, velocity.z).length() / (move_speed * sprint_multiplier), is_on_floor(), delta)
 	var flat_vel := Vector3(velocity.x, 0.0, velocity.z)
 	if flat_vel.length() > 0.25:
 		var target_yaw := atan2(-flat_vel.x, -flat_vel.z)
@@ -72,6 +74,8 @@ func trigger_jump() -> void:
 	jump_buffer_timer = 0.16
 
 func trigger_attack() -> void:
+	if maki_rig:
+		maki_rig.play_attack()
 	attack_requested.emit()
 
 func trigger_weapon() -> void:
