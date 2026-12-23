@@ -55,14 +55,15 @@ func _add_platform(pos: Vector3, size: Vector3) -> void:
 	body.add_child(soil)
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
-	shape.size = size
+	shape.size = Vector3(size.x, size.y + 0.16, size.z)
+	collision.position.y = 0.08
 	collision.shape = shape
 	body.add_child(collision)
 	var top_mesh := BoxMesh.new()
-	top_mesh.size = Vector3(size.x + 0.06, 0.22, size.z + 0.06)
+	top_mesh.size = Vector3(size.x + 0.06, 0.16, size.z + 0.06)
 	var top := MeshInstance3D.new()
 	top.mesh = top_mesh
-	top.position.y = size.y * 0.5 + 0.10
+	top.position.y = size.y * 0.5 + 0.08
 	top.material_override = _grass
 	body.add_child(top)
 
