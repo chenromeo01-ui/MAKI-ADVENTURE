@@ -8,6 +8,7 @@ var _time: float = 0.0
 
 func _ready() -> void:
 	_make_materials()
+	_make_scenic_bases()
 	_make_market()
 	_make_house()
 	_make_baobab()
@@ -258,3 +259,21 @@ func _mat_return(key: String, color: Color) -> StandardMaterial3D:
 	material.roughness = 1.0
 	_m[key] = material
 	return material
+
+func _make_scenic_bases() -> void:
+	_mat("base_soil", Color(0.39, 0.14, 0.055))
+	_mat("base_grass", Color(0.24, 0.53, 0.11))
+	var pads: Array[Dictionary] = [
+		{"pos": Vector3(-10.5, -0.36, -8.0), "size": Vector3(7.0, 0.62, 6.0)},
+		{"pos": Vector3(12.5, -0.36, -10.5), "size": Vector3(7.4, 0.62, 6.5)},
+		{"pos": Vector3(15.5, -0.36, -34.0), "size": Vector3(7.0, 0.62, 7.0)},
+		{"pos": Vector3(7.3, -0.36, -25.5), "size": Vector3(4.5, 0.62, 4.5)},
+		{"pos": Vector3(12.8, -0.36, -31.5), "size": Vector3(4.0, 0.62, 4.0)}
+	]
+	for pad: Dictionary in pads:
+		var pos: Vector3 = pad["pos"]
+		var size: Vector3 = pad["size"]
+		var earth: MeshInstance3D = _box(self, "ScenicEarthPlinth", pos, size, "base_soil")
+		earth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var grass: MeshInstance3D = _box(self, "ScenicGrassCap", pos + Vector3(0.0, size.y * 0.5 + 0.08, 0.0), Vector3(size.x + 0.12, 0.16, size.z + 0.12), "base_grass")
+		grass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
