@@ -142,8 +142,8 @@ func _on_direction_up(direction: Vector2) -> void:
 
 func _refresh_move() -> void:
 	var movement: Vector2 = Vector2.ZERO
-	for direction: Variant in _pressed_dirs.keys():
-		movement += direction as Vector2
+	for direction: Vector2 in _pressed_dirs.keys():
+		movement += direction
 	if is_instance_valid(player):
 		player.set_touch_move(movement.limit_length(1.0))
 
