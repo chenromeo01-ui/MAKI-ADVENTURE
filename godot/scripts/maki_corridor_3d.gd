@@ -29,6 +29,7 @@ func _physics_process(delta: float) -> void:
 	var speed := move_speed * (sprint_multiplier if _is_sprinting() else 1.0)
 	velocity.x = input_vec.x * speed
 	velocity.z = -input_vec.y * speed
+
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	elif velocity.y < 0.0:
@@ -52,7 +53,7 @@ func _physics_process(delta: float) -> void:
 		visual_pivot.rotation.y = lerp_angle(visual_pivot.rotation.y, target_yaw, 10.0 * delta)
 
 func _get_move_input() -> Vector2:
-	var x := Input.get_axis("ui_left", "ui_right")
+	var x := Input.get_axis("maki_left", "maki_right")
 	var forward := Input.get_action_strength("maki_forward") - Input.get_action_strength("maki_back")
 	var v := Vector2(x, forward)
 	if touch_move_vec.length() > 0.05:
@@ -85,6 +86,8 @@ func add_collectible(kind: String) -> void:
 	counters_changed.emit(akondro, ariary)
 
 func _ensure_input_actions() -> void:
+	_add_key_action("maki_left", [KEY_Q, KEY_A, KEY_LEFT])
+	_add_key_action("maki_right", [KEY_D, KEY_RIGHT])
 	_add_key_action("maki_forward", [KEY_Z, KEY_W, KEY_UP])
 	_add_key_action("maki_back", [KEY_S, KEY_DOWN])
 	_add_key_action("maki_sprint", [KEY_SHIFT])
@@ -96,7 +99,12 @@ func _add_key_action(action: String, keys: Array) -> void:
 	if not InputMap.has_action(action):
 		InputMap.add_action(action)
 	for keycode in keys:
-		var event := InputEventKey.new()
-		event.physical_keycode = keycode
-		if not InputMap.action_get_events(action).any(func(e): return e is InputEventKey and e.physical_keycode == keycode):
+		var found := false
+		for existing in InputMap.action_get_events(action):
+			if existing is InputEventKey and existing.physical_keycode == keycode:
+				found = true
+				break
+		if not found:
+			var event := InputEventKey.new()
+			event.physical_keycode = keycode
 			InputMap.action_add_event(action, event)
