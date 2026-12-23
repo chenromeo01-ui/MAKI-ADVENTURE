@@ -29,18 +29,23 @@ func _ready() -> void:
 	_init_materials()
 	player = get_node_or_null(PLAYER_PATH) as MakiCorridor3D
 	_build_course()
+	player_fell.connect(_respawn_player)
 	if player:
 		akondro_collected.connect(_on_akondro)
 		ariary_collected.connect(_on_ariary)
 		player.attack_requested.connect(_on_player_attack)
 		player.weapon_requested.connect(_on_player_weapon)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	for collectible in get_tree().get_nodes_in_group("course_collectibles"):
+		if is_instance_valid(collectible):
+			collectible.rotation.y += delta * 1.8
 	if not is_instance_valid(player):
 		return
 	if player.global_position.y < fall_y_threshold:
 		player_fell.emit()
-		_respawn_player()
+		return
+	if not player.is_on_floor():
 		return
 	var progress := int(floor(maxf(0.0, -player.global_position.z) / segment_length))
 	if progress > int(floor(maxf(0.0, -_last_checkpoint_z) / segment_length)):
@@ -198,7 +203,7 @@ func _on_player_attack() -> void:
 		var reward_pos := nearest.global_position + Vector3(0, 1.35, 0)
 		nearest.queue_free()
 		if was_question:
-			_spawn_collectible(reward_pos, true)
+			_spawn_collectible(reward_pos, int(absf(nearest.global_position.z)) % 2 == 0)
 
 func _on_player_weapon() -> void:
 	# Point d'extension réservé au projectile/outil; aucun tir fictif sans asset ni mécanique validée.
@@ -230,6 +235,7 @@ func _on_checkpoint_body(body: Node3D) -> void:
 		_last_checkpoint_z = body.global_position.z
 
 func _respawn_player() -> void:
-	player_fell.emit()
+	if not is_instance_valid(player):
+		return
 	player.velocity = Vector3.ZERO
 	player.global_position = _last_safe_position + Vector3(0, 0.2, 0)
