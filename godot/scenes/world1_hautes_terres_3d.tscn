@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/hautes_terres_env.gd" id="1_env"]
 [ext_resource type="Script" path="res://scripts/maki_corridor_3d.gd" id="2_player"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/maki_rig_3d.tscn" id="5_rig"]
 [ext_resource type="Script" path="res://scripts/corridor_course_3d.gd" id="6_course"]
 [ext_resource type="Script" path="res://scripts/hautes_terres_props_3d.gd" id="7_props"]
+[ext_resource type="Script" path="res://scripts/world1_art_pass.gd" id="8_art"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
 radius = 0.42
@@ -41,3 +42,6 @@ target_path = NodePath("../Maki")
 [node name="HUD" type="CanvasLayer" parent="."]
 script = ExtResource("4_hud")
 player_path = NodePath("../Maki")
+
+[node name="ArtPass" type="Node3D" parent="."]
+script = ExtResource("8_art")
