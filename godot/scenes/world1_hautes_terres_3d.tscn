@@ -1,10 +1,25 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/hautes_terres_env.gd" id="1_env"]
 [ext_resource type="Script" path="res://scripts/world1_hautes_terres_3d.gd" id="2_world"]
 [ext_resource type="Script" path="res://scripts/maki_corridor_3d.gd" id="3_player"]
 [ext_resource type="Script" path="res://scripts/corridor_camera_3d.gd" id="4_camera"]
 [ext_resource type="Script" path="res://scripts/hud_tactile_3d.gd" id="5_hud"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
+radius = 0.42
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
+radius = 0.42
+height = 1.55
+
+[sub_resource type="SphereMesh" id="SphereMesh_head"]
+radius = 0.48
+height = 0.96
+
+[sub_resource type="BoxMesh" id="BoxMesh_cape"]
+size = Vector3(0.72, 0.9, 0.12)
 
 [node name="World1HautesTerres3D" type="Node3D"]
 script = ExtResource("1_env")
@@ -13,10 +28,11 @@ script = ExtResource("1_env")
 script = ExtResource("2_world")
 
 [node name="Maki" type="CharacterBody3D" parent="."]
-position = Vector3(0, 1.2, 2)
+position = Vector3(0, 0.05, 2)
 script = ExtResource("3_player")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Maki"]
+position = Vector3(0, 0.9, 0)
 shape = SubResource("CapsuleShape_player")
 
 [node name="VisualPivot" type="Node3D" parent="Maki"]
@@ -41,18 +57,3 @@ target_path = NodePath("../Maki")
 [node name="HUD" type="CanvasLayer" parent="."]
 script = ExtResource("5_hud")
 player_path = NodePath("../Maki")
-
-[sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
-radius = 0.42
-height = 1.8
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
-radius = 0.42
-height = 1.55
-
-[sub_resource type="SphereMesh" id="SphereMesh_head"]
-radius = 0.48
-height = 0.96
-
-[sub_resource type="BoxMesh" id="BoxMesh_cape"]
-size = Vector3(0.72, 0.9, 0.12)
