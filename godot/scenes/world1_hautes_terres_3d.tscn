@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/hautes_terres_env.gd" id="1_env"]
 [ext_resource type="Script" path="res://scripts/maki_corridor_3d.gd" id="2_player"]
