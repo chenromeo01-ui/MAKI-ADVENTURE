@@ -1,30 +1,37 @@
-# MAKI ADVENTURE – Godot 4.8 / Monde 1 3D
+# MAKI ADVENTURE – Godot 4.8 / Monde 1 : Le village des Hautes Terres
 
-Le projet Godot est isolé dans ce dossier et démarre sur `res://scenes/world1_hautes_terres_3d.tscn`.
+Le projet Godot isolé démarre sur `res://scenes/world1_hautes_terres_3d.tscn`.
 
-## Architecture
-- `scenes/world1_hautes_terres_3d.tscn` : scène principale qui assemble le joueur, le parcours, les décors, la caméra et le HUD.
-- `scenes/maki_rig_3d.tscn` : apparence provisoire indépendante de la physique.
-- `scripts/maki_corridor_3d.gd` : CharacterBody3D, commandes et compteurs.
-- `scripts/maki_rig_3d.gd` : animation visuelle de marche/saut, queue et attaque.
-- `scripts/corridor_course_3d.gd` : îlots, écarts, caisses, blocs ?, collectibles, checkpoints et respawn.
-- `scripts/hautes_terres_props_3d.gd` : maisons, étal, végétation, collines, rizières, zébu et caméléon.
-- `scripts/hud_tactile_3d.gd` : HUD et contrôles tactiles.
+## Scène et scripts actifs
+
+- `scenes/world1_hautes_terres_3d.tscn` : joueur, caméra, parcours, environnement et HUD.
+- `scenes/maki_rig_3d.tscn` : racine du modèle procédural de Maki.
+- `scripts/maki_corridor_3d.gd` : déplacement, saut, sprint, attaque et compteurs.
+- `scripts/maki_rig_3d.gd` : silhouette de Maki, satroka, foulard, sangle, queue rayée et animation de marche/attaque.
+- `scripts/corridor_course_3d.gd` : sol continu jouable, plateformes latérales, caisses, blocs ?, récompenses, checkpoints, respawn et projectile ARME.
+- `scripts/world1_art_pass.gd` : marché, maison en briques, baobab, ravinala, fleurs, rochers, rizières, montagnes, zébu et caméléon.
+- `scripts/corridor_camera_3d.gd` : caméra troisième personne avec cadrage élargi.
+- `scripts/hautes_terres_env.gd` : ciel, lumière, ambiance et brouillard.
+- `scripts/hud_tactile_3d.gd` : HUD et commandes tactiles.
 
 ## Commandes
-- ZQSD / flèches : se déplacer dans le couloir.
+
+- ZQSD / flèches : déplacement.
 - Espace : saut.
 - Shift : sprint.
-- J ou F : attaque.
-- K ou E : action arme (signal d'extension, aucun projectile inventé).
-- Échap : pause.
-- HUD : croix directionnelle et boutons ARME / SAUT / ATTAQUE / SPRINT.
+- J ou F : attaque au corps-à-corps des caisses proches situées devant Maki.
+- K ou E : projectile ARME, qui peut casser une caisse.
+- Échap ou bouton pause : pause.
+- Sur écran tactile : croix directionnelle, SAUT, ATTAQUE, ARME et SPRINT.
 
-## Collisions et performances
-La capsule du joueur reste attachée au CharacterBody3D. Les plateformes et obstacles utilisent des BoxShape3D, les collectibles des SphereShape3D. Les matériaux sont créés une fois par générateur et partagés entre les instances de décor. Le rendu est configuré en Compatibility pour viser les appareils Android modestes.
+## Parcours et collisions
 
-## Assets de production
-Les modèles actuellement générés par scripts sont des placeholders géométriques, pas des assets artistiques finaux. Le modèle Maki final peut remplacer l'enfant de `VisualPivot` en conservant le node racine `MakiRig3D` et les méthodes `update_anim()` / `play_attack()`. Les GLB des animaux, maisons et végétation pourront remplacer leurs meshes dans `hautes_terres_props_3d.gd`. Conserver séparément les collisions de jeu.
+Le chemin central est continu afin d'éviter les trous involontaires entre les segments. Les plateformes latérales sont plus hautes et facultatives : elles accueillent des caisses, des blocs ? et des pièces. Le joueur peut y accéder en sautant. Les plateformes utilisent des collisions physiques ; les objets à ramasser utilisent des zones Area3D.
 
-## Validation requise
-Les fichiers sont committés sur la branche GitHub, mais cette exécution n'a pas lancé l'éditeur Godot ni le moteur d'export. Ouvrir `godot/project.godot` dans Godot 4.8 et vérifier l'Output avant toute fusion vers `main`.
+Les récompenses des blocs ? rebondissent avant de reprendre leur animation flottante. Les checkpoints mettent à jour la position de réapparition. Le projectile ARME a une durée de vie limitée et détruit les caisses qu'il touche.
+
+## Limites de validation
+
+Les décors et le personnage sont encore construits avec des meshes procéduraux : ils ne remplacent pas des modèles 3D sculptés, des textures peintes ni un rig d'animation professionnel. Les textures de sol et d'herbe utilisent un bruit procédural léger.
+
+Les modifications sont enregistrées sur la branche `feature/godot-hautes-terres-3d`. L'éditeur et le moteur Godot 4.8 ne sont pas disponibles dans l'environnement d'exécution de cette session : aucune compilation, exécution de scène, vérification de warnings, mesure de FPS ou export Android ne peut donc être déclarée réussie ici. Avant toute fusion vers `main`, ouvrir le projet dans Godot 4.8 et vérifier l'onglet Output ainsi que les collisions et commandes sur PC et Android.
