@@ -7,9 +7,9 @@ Le projet Godot isolé démarre sur `res://scenes/world1_hautes_terres_3d.tscn`.
 - `scenes/world1_hautes_terres_3d.tscn` : joueur, caméra, parcours, environnement et HUD.
 - `scenes/maki_rig_3d.tscn` : racine du modèle procédural de Maki.
 - `scripts/maki_corridor_3d.gd` : déplacement, saut, sprint, attaque et compteurs.
-- `scripts/maki_rig_3d.gd` : silhouette de Maki, satroka avec détails de tressage, foulard, lamba rouge, sac d'aventure, sangle, queue rayée et animation de marche/attaque.
+- `scripts/maki_rig_3d.gd` : charge le modèle GLB texturé du lémurien. Le GLB fourni est statique ; l'adaptateur anime uniquement le déplacement global en attendant un rig squelettique Maki final.
 - `scripts/corridor_course_3d.gd` : sol continu jouable, plateformes latérales, caisses, blocs ?, récompenses, checkpoints, respawn et projectile ARME.
-- `scripts/world1_art_pass.gd` : marché de bananes détaillé, maison en briques et tuiles, grand baobab, ravinala, bananiers, hibiscus, rochers, rizières en terrasses, montagnes, nuages, village lointain, zébu animé et caméléon animé.
+- `scripts/world1_art_pass.gd` : instancie uniquement les modèles 3D importés GLB de maisons, baobab et zébu. Aucun maillage de décor n'est généré par ce script.
 - `scripts/corridor_camera_3d.gd` : caméra troisième personne avec cadrage élargi.
 - `scripts/hautes_terres_env.gd` : ciel, lumière, ambiance et brouillard.
 - `scripts/hud_tactile_3d.gd` : HUD agrandi, compteurs et commandes tactiles disposés selon l'image de référence.
@@ -40,3 +40,24 @@ Les modifications sont enregistrées sur la branche `feature/godot-hautes-terres
 ## Dernière passe visuelle
 
 La scène comprend désormais des couches de nuages, un village lointain, des bananiers, davantage de végétation au bord du parcours et un Maki avec lamba rouge et satroka détaillé. Le HUD a été redimensionné pour rapprocher sa composition de la référence. Ces éléments sont générés en GDScript et restent des modèles procéduraux : ils ne sont pas encore des illustrations ou modèles PBR de qualité finale. La validation visuelle exacte nécessite un lancement dans Godot 4.8.
+
+
+## Installation des vrais modèles 3D
+
+Depuis la racine du dépôt, exécuter dans PowerShell :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\\godot\\tools\\install_3d_assets.ps1
+```
+
+Le script télécharge dans `godot/assets/models/` les modèles GLB texturés suivants :
+- `cartoon_lemur.glb` — personnage lémurien stylisé, CC0 1.0.
+- `zebu_cattle.glb` — zébu, CC0 1.0.
+- `african_village_house.glb` — maison de village, CC0 1.0.
+- `baobab_tree_lod2.glb` — baobab LOD2, CC0 1.0.
+
+Les modèles GLB embarquent leurs textures. Godot importe automatiquement les fichiers après leur téléchargement. Les crédits et liens de source sont dans `assets/models/ASSET_CREDITS.json`.
+
+**Limite importante :** le lémurien, le zébu et la maison de cette sélection sont des meshes statiques, sans squelette ni clips d'animation. Le lémurien peut suivre le déplacement du joueur et recevoir un léger mouvement global, mais il ne possède pas encore de vraie marche articulée, d'attaque animée, de satroka ou de lamba. Il faut un Maki personnalisé riggé et animé pour atteindre fidèlement l'image de référence. Le zébu importé est également statique. Ne pas considérer ces éléments comme l'asset final animé.
+
+Le téléchargement des modèles binaires doit être effectué sur le PC Windows de développement avec le script PowerShell ; les fichiers GLB ne sont pas inclus dans les commits texte du dépôt à ce stade.
