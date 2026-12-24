@@ -22,6 +22,10 @@ func _ready() -> void:
 	_make_chameleon()
 	_make_distant_mountains()
 	_make_rice_terraces()
+	_make_sky_clouds()
+	_make_distant_village()
+	_make_banana_groves()
+	_make_foreground_grass()
 
 func _process(delta: float) -> void:
 	_time += delta
@@ -294,3 +298,85 @@ func _make_scenic_bases() -> void:
 		earth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var grass: MeshInstance3D = _box(self, "ScenicGrassCap", pos + Vector3(0.0, size.y * 0.5 + 0.08, 0.0), Vector3(size.x + 0.12, 0.16, size.z + 0.12), "base_grass")
 		grass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func _make_sky_clouds() -> void:
+	var cloud_material: StandardMaterial3D = _mat_return("soft_cloud", Color(0.91, 0.96, 1.0))
+	for cloud_index: int in range(18):
+		var cloud_root: Node3D = Node3D.new()
+		cloud_root.name = "DistantCloud_%02d" % cloud_index
+		var side: float = -1.0 if cloud_index % 2 == 0 else 1.0
+		var x: float = side * (12.0 + float(cloud_index % 5) * 5.5)
+		var z: float = -45.0 - float(cloud_index / 5) * 10.0
+		cloud_root.position = Vector3(x, 18.0 + float(cloud_index % 3) * 1.2, z)
+		add_child(cloud_root)
+		for puff_index: int in range(4):
+			var puff: MeshInstance3D = _ball(
+				cloud_root,
+				"CloudPuff",
+				Vector3(float(puff_index) * 1.25 - 1.8, sin(float(puff_index)) * 0.25, 0.0),
+				1.0,
+				"soft_cloud",
+				Vector3(1.55, 0.72, 0.82)
+			)
+			puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func _make_distant_village() -> void:
+	for house_index: int in range(13):
+		var side: float = -1.0 if house_index % 2 == 0 else 1.0
+		var row: int = int(house_index / 2)
+		var root: Node3D = Node3D.new()
+		root.name = "DistantHighlandsHouse"
+		root.position = Vector3(side * (17.0 + float(row % 3) * 4.0), 1.0, -47.0 - float(row) * 3.0)
+		root.scale = Vector3.ONE * (0.65 + float(row % 3) * 0.10)
+		add_child(root)
+		_box(root, "DistantBrickHouse", Vector3.ZERO, Vector3(3.2, 2.2, 2.6), "brick2")
+		var roof: MeshInstance3D = _box(root, "DistantTerracottaRoof", Vector3(0.0, 1.35, 0.0), Vector3(3.7, 0.18, 3.0), "tile")
+		roof.rotation.z = 0.0
+		_box(root, "DistantDoor", Vector3(0.0, 0.48, 1.34), Vector3(0.42, 0.95, 0.06), "wood")
+
+func _make_banana_groves() -> void:
+	for plant_index: int in range(10):
+		var side: float = -1.0 if plant_index % 2 == 0 else 1.0
+		var root: Node3D = Node3D.new()
+		root.name = "BananaPlant"
+		root.position = Vector3(side * (14.0 + float(plant_index % 3) * 1.8), 0.0, -5.0 - float(plant_index) * 4.0)
+		add_child(root)
+		_cylinder(root, "BananaStem", Vector3(0.0, 1.25, 0.0), 0.16, 0.22, 2.5, "leaf")
+		for leaf_index: int in range(7):
+			var angle: float = TAU * float(leaf_index) / 7.0
+			var leaf: MeshInstance3D = _box(
+				root,
+				"BananaLeaf",
+				Vector3(cos(angle) * 0.72, 2.25, sin(angle) * 0.72),
+				Vector3(0.34, 0.10, 2.4),
+				"leaf2"
+			)
+			leaf.rotation.y = angle
+			leaf.rotation.x = -0.38
+			_wind.append(leaf)
+
+func _make_foreground_grass() -> void:
+	var grass_material: StandardMaterial3D = _mat_return("bright_grass", Color(0.31, 0.62, 0.12))
+	var blade_mesh: BoxMesh = BoxMesh.new()
+	blade_mesh.size = Vector3(0.07, 0.36, 0.07)
+	blade_mesh.material = grass_material
+	var multimesh: MultiMesh = MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = blade_mesh
+	multimesh.instance_count = 260
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = seed_value + 913
+	for blade_index: int in range(multimesh.instance_count):
+		var side: float = -1.0 if blade_index % 2 == 0 else 1.0
+		var x: float = side * rng.randf_range(6.4, 9.8)
+		var z: float = rng.randf_range(-42.0, 1.0)
+		var transform: Transform3D = Transform3D.IDENTITY
+		transform.origin = Vector3(x, 0.18, z)
+		transform = transform.rotated_local(Vector3.UP, rng.randf_range(0.0, TAU))
+		transform = transform.scaled(Vector3.ONE * rng.randf_range(0.65, 1.35))
+		multimesh.set_instance_transform(blade_index, transform)
+	var grass: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	grass.name = "HighlandsGrassTufts"
+	grass.multimesh = multimesh
+	grass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(grass)
