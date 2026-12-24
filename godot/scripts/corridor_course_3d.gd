@@ -16,7 +16,7 @@ const COLLECTIBLE_GROUP: StringName = &"course_collectibles"
 const CRATE_GROUP: StringName = &"course_crates"
 
 var player: MakiCorridor3D
-var _last_safe_position: Vector3 = Vector3(0.0, 0.1, 2.0)
+var _last_safe_position: Vector3 = Vector3(0.0, 0.2, 2.0)
 var _last_checkpoint_z: float = 2.0
 var _respawning: bool = false
 var _materials: Dictionary = {}
@@ -323,7 +323,7 @@ func _spawn_checkpoint(pos: Vector3) -> void:
 func _on_checkpoint_body(body: Node3D) -> void:
 	if body != player:
 		return
-	_last_safe_position = Vector3(body.global_position.x, 0.1, body.global_position.z)
+	_last_safe_position = Vector3(body.global_position.x, 0.2, body.global_position.z)
 	_last_checkpoint_z = body.global_position.z
 
 func _update_progress_checkpoint() -> void:
