@@ -16,7 +16,7 @@ height = 1.8
 script = ExtResource("1_env")
 
 [node name="Maki" type="CharacterBody3D" parent="."]
-position = Vector3(0, 0.05, 2)
+position = Vector3(0, 0.2, 2)
 script = ExtResource("2_player")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Maki"]
