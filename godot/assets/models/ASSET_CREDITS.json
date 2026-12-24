@@ -1,0 +1,29 @@
+{
+  "license": "CC0 1.0 Universal",
+  "assets": [
+    {
+      "file": "cartoon_lemur.glb",
+      "source": "https://mint.gg/free-3d-models/cartoon-lemur",
+      "license": "CC0 1.0",
+      "notes": "Static mesh; no skeleton or animation clips."
+    },
+    {
+      "file": "zebu_cattle.glb",
+      "source": "https://mint.gg/free-3d-models/zebu-cattle",
+      "license": "CC0 1.0",
+      "notes": "Static mesh; no skeleton or animation clips."
+    },
+    {
+      "file": "african_village_house.glb",
+      "source": "https://mint.gg/free-3d-models/african-village-house",
+      "license": "CC0 1.0",
+      "notes": "Static textured building mesh."
+    },
+    {
+      "file": "baobab_tree_lod2.glb",
+      "source": "https://tevy.dev/models/baobab-tree",
+      "license": "CC0 1.0",
+      "notes": "LOD2 low-poly tree model."
+    }
+  ]
+}
