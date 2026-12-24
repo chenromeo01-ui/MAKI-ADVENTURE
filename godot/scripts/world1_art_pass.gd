@@ -5,6 +5,10 @@ class_name World1ArtPass
 var _m: Dictionary = {}
 var _wind: Array[Node3D] = []
 var _time: float = 0.0
+var _zebu_legs: Array[MeshInstance3D] = []
+var _zebu_root: Node3D
+var _chameleon_root: Node3D
+var _chameleon_tail: MeshInstance3D
 
 func _ready() -> void:
 	_make_materials()
@@ -25,6 +29,16 @@ func _process(delta: float) -> void:
 		var node: Node3D = _wind[i]
 		if is_instance_valid(node):
 			node.rotation.z = sin(_time * 1.1 + float(i) * 0.7) * 0.04
+	for index: int in range(_zebu_legs.size()):
+		var leg: MeshInstance3D = _zebu_legs[index]
+		if is_instance_valid(leg):
+			leg.rotation.x = sin(_time * 4.2 + float(index) * PI * 0.5) * 0.20
+	if is_instance_valid(_zebu_root):
+		_zebu_root.rotation.y = sin(_time * 0.65) * 0.10
+	if is_instance_valid(_chameleon_root):
+		_chameleon_root.rotation.y = sin(_time * 0.8) * 0.22
+	if is_instance_valid(_chameleon_tail):
+		_chameleon_tail.rotation.y = sin(_time * 1.7) * 0.48
 
 func _make_materials() -> void:
 	_mat("brick", Color(0.52, 0.16, 0.075))
@@ -190,6 +204,7 @@ func _make_zebu() -> void:
 	var root: Node3D = Node3D.new()
 	root.name = "ZebuDecor"
 	root.position = Vector3(7.3, 0.0, -25.5)
+	_zebu_root = root
 	add_child(root)
 	_ball(root, "ZebuBody", Vector3(0.0, 1.1, 0.0), 0.82, "zebu", Vector3(1.5, 0.85, 0.8))
 	_ball(root, "ZebuHump", Vector3(0.0, 1.7, 0.28), 0.45, "zebu")
@@ -202,13 +217,15 @@ func _make_zebu() -> void:
 		var x: float = -0.42 if i < 2 else 0.42
 		var z: float = -0.45 if i % 2 == 0 else 0.45
 		var leg: MeshInstance3D = _box(root, "ZebuLeg", Vector3(x, 0.42, z), Vector3(0.18, 0.8, 0.2), "zebu")
-		leg.set_meta("phase", float(i) * 1.57)
-		leg.set_meta("base_z", z)
+		_zebu_legs.append(leg)
 
 func _make_chameleon() -> void:
 	var root: Node3D = Node3D.new()
+	var boulder: MeshInstance3D = _ball(self, "ChameleonBoulder", Vector3(12.8, 0.52, -31.5), 1.15, "stone", Vector3(1.25, 0.72, 1.0))
+	boulder.rotation.y = 0.35
 	root.name = "RockChameleon"
-	root.position = Vector3(12.8, 0.72, -31.5)
+	root.position = Vector3(12.8, 1.28, -31.5)
+	_chameleon_root = root
 	add_child(root)
 	_ball(root, "ChameleonBody", Vector3.ZERO, 0.34, "leaf2", Vector3(1.55, 0.68, 0.8))
 	_ball(root, "ChameleonHead", Vector3(0.0, 0.1, -0.46), 0.23, "leaf2")
@@ -216,7 +233,7 @@ func _make_chameleon() -> void:
 		_ball(root, "ChameleonEye", Vector3(side * 0.18, 0.27, -0.54), 0.11, "yellow")
 		_ball(root, "ChameleonPupil", Vector3(side * 0.18, 0.28, -0.62), 0.045, "wood")
 		_box(root, "ChameleonLeg", Vector3(side * 0.32, -0.12, 0.08), Vector3(0.12, 0.22, 0.12), "leaf")
-	_ball(root, "ChameleonTail", Vector3(0.0, 0.1, 0.55), 0.13, "leaf", Vector3(0.7, 0.7, 2.2))
+	_chameleon_tail = _ball(root, "ChameleonTail", Vector3(0.0, 0.1, 0.55), 0.13, "leaf", Vector3(0.7, 0.7, 2.2))
 
 func _make_distant_mountains() -> void:
 	var mountain_material: StandardMaterial3D = _mat_return("mountain", Color(0.28, 0.42, 0.53))
