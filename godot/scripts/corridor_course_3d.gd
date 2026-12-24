@@ -181,6 +181,7 @@ func _spawn_collectible(pos: Vector3, is_banana: bool) -> Area3D:
 	area.add_to_group(COLLECTIBLE_GROUP)
 	area.set_meta("is_banana", is_banana)
 	area.set_meta("base_y", pos.y)
+	area.set_meta("bouncing", false)
 
 	var collision: CollisionShape3D = CollisionShape3D.new()
 	var shape: SphereShape3D = SphereShape3D.new()
@@ -215,6 +216,8 @@ func _animate_collectibles(delta: float) -> void:
 		if not is_instance_valid(area):
 			continue
 		area.rotation.y += delta * 1.65
+		if bool(area.get_meta("bouncing", false)):
+			continue
 		var base_y: float = float(area.get_meta("base_y", area.position.y))
 		area.position.y = base_y + sin(time_value * 2.2 + area.position.z) * 0.08
 
@@ -279,11 +282,13 @@ func _on_player_attack() -> void:
 func _spawn_bouncing_reward(pos: Vector3, is_banana: bool) -> void:
 	var reward: Area3D = _spawn_collectible(pos, is_banana)
 	reward.position.y -= 0.28
+	reward.set_meta("bouncing", true)
 	var tween: Tween = create_tween()
 	tween.set_trans(Tween.TRANS_QUAD)
 	tween.tween_property(reward, "position:y", pos.y + 0.62, 0.16).set_ease(Tween.EASE_OUT)
 	tween.tween_property(reward, "position:y", pos.y + 0.22, 0.18).set_ease(Tween.EASE_IN)
 	tween.tween_property(reward, "position:y", pos.y + 0.34, 0.10).set_ease(Tween.EASE_OUT)
+	tween.tween_callback(_finish_reward_bounce.bind(reward, pos.y + 0.34))
 
 func _on_player_weapon() -> void:
 	# Le bouton reste branché; un projectile sera ajouté avec un asset et une règle de jeu validés.
@@ -345,3 +350,9 @@ func _respawn_player() -> void:
 	player.velocity = Vector3.ZERO
 	player.global_position = _last_safe_position + Vector3(0.0, 0.25, 0.0)
 	_respawning = false
+
+func _finish_reward_bounce(reward: Area3D, final_y: float) -> void:
+	if not is_instance_valid(reward):
+		return
+	reward.set_meta("base_y", final_y)
+	reward.set_meta("bouncing", false)
