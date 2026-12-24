@@ -306,7 +306,7 @@ func _make_sky_clouds() -> void:
 		cloud_root.name = "DistantCloud_%02d" % cloud_index
 		var side: float = -1.0 if cloud_index % 2 == 0 else 1.0
 		var x: float = side * (12.0 + float(cloud_index % 5) * 5.5)
-		var z: float = -45.0 - float(cloud_index / 5) * 10.0
+		var z: float = -45.0 - (float(cloud_index) / 5.0) * 10.0
 		cloud_root.position = Vector3(x, 18.0 + float(cloud_index % 3) * 1.2, z)
 		add_child(cloud_root)
 		for puff_index: int in range(4):
@@ -323,7 +323,7 @@ func _make_sky_clouds() -> void:
 func _make_distant_village() -> void:
 	for house_index: int in range(13):
 		var side: float = -1.0 if house_index % 2 == 0 else 1.0
-		var row: int = int(house_index / 2)
+		var row: int = floori(float(house_index) / 2.0)
 		var root: Node3D = Node3D.new()
 		root.name = "DistantHighlandsHouse"
 		root.position = Vector3(side * (17.0 + float(row % 3) * 4.0), 1.0, -47.0 - float(row) * 3.0)
