@@ -25,6 +25,7 @@ func _ready() -> void:
 	_init_materials()
 	player = get_node_or_null(PLAYER_PATH) as MakiCorridor3D
 	_build_course()
+	_spawn_grass_detail()
 	player_fell.connect(_respawn_player)
 	if is_instance_valid(player):
 		akondro_collected.connect(_on_akondro)
@@ -63,6 +64,18 @@ func _material(key: String, color: Color, metallic: float = 0.0) -> StandardMate
 	material.albedo_color = color
 	material.metallic = metallic
 	material.roughness = 0.82
+	if key == "soil" or key == "grass":
+		var noise: FastNoiseLite = FastNoiseLite.new()
+		noise.seed = 4127 if key == "soil" else 8271
+		noise.frequency = 0.075 if key == "soil" else 0.11
+		noise.fractal_octaves = 3
+		var texture: NoiseTexture2D = NoiseTexture2D.new()
+		texture.noise = noise
+		texture.width = 128
+		texture.height = 128
+		texture.seamless = true
+		material.albedo_texture = texture
+		material.uv1_scale = Vector3(5.0, 5.0, 5.0)
 	_materials[key] = material
 	return material
 
@@ -356,3 +369,31 @@ func _finish_reward_bounce(reward: Area3D, final_y: float) -> void:
 		return
 	reward.set_meta("base_y", final_y)
 	reward.set_meta("bouncing", false)
+
+func _spawn_grass_detail() -> void:
+	var grass_mesh: BoxMesh = BoxMesh.new()
+	grass_mesh.size = Vector3(0.055, 0.34, 0.055)
+	var grass_material: StandardMaterial3D = StandardMaterial3D.new()
+	grass_material.albedo_color = Color(0.35, 0.70, 0.16)
+	grass_material.roughness = 1.0
+	grass_mesh.material = grass_material
+	var multimesh: MultiMesh = MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = grass_mesh
+	multimesh.instance_count = 180
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 14027
+	for index: int in range(multimesh.instance_count):
+		var side: float = -1.0 if index % 2 == 0 else 1.0
+		var x: float = side * rng.randf_range(5.15, 5.85)
+		var z: float = rng.randf_range(-course_length + 2.0, 7.0)
+		var blade: Transform3D = Transform3D.IDENTITY
+		blade.origin = Vector3(x, 0.34, z)
+		blade = blade.rotated_local(Vector3.UP, rng.randf_range(0.0, TAU))
+		blade = blade.scaled(Vector3.ONE * rng.randf_range(0.65, 1.35))
+		multimesh.set_instance_transform(index, blade)
+	var grass_detail: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	grass_detail.name = "PlayableRouteGrassTufts"
+	grass_detail.multimesh = multimesh
+	grass_detail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(grass_detail)
