@@ -20,6 +20,7 @@ var _last_safe_position: Vector3 = Vector3(0.0, 0.2, 2.0)
 var _last_checkpoint_z: float = 2.0
 var _respawning: bool = false
 var _materials: Dictionary = {}
+var _active_projectiles: Array[Area3D] = []
 
 func _ready() -> void:
 	_init_materials()
@@ -35,6 +36,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_animate_collectibles(delta)
+	_update_projectiles(delta)
 	if not is_instance_valid(player) or _respawning:
 		return
 	if player.global_position.y < fall_y_threshold:
@@ -304,8 +306,61 @@ func _spawn_bouncing_reward(pos: Vector3, is_banana: bool) -> void:
 	tween.tween_callback(_finish_reward_bounce.bind(reward, pos.y + 0.34))
 
 func _on_player_weapon() -> void:
-	# Le bouton reste branché; un projectile sera ajouté avec un asset et une règle de jeu validés.
-	pass
+	if not is_instance_valid(player):
+		return
+	var forward: Vector3 = -player.global_basis.z
+	forward.y = 0.0
+	if forward.length_squared() < 0.001:
+		forward = Vector3.FORWARD
+	else:
+		forward = forward.normalized()
+	var projectile: Area3D = Area3D.new()
+	projectile.name = "MakiEnergySeed"
+	projectile.collision_layer = 0
+	projectile.collision_mask = 1
+	projectile.set_meta("direction", forward)
+	projectile.set_meta("life", 1.0)
+	var collision: CollisionShape3D = CollisionShape3D.new()
+	var shape: SphereShape3D = SphereShape3D.new()
+	shape.radius = 0.28
+	collision.shape = shape
+	projectile.add_child(collision)
+	var visual: MeshInstance3D = MeshInstance3D.new()
+	var orb: SphereMesh = SphereMesh.new()
+	orb.radius = 0.24
+	orb.height = 0.48
+	visual.mesh = orb
+	visual.material_override = _material("coin", Color(1.0, 0.66, 0.045), 0.55)
+	projectile.add_child(visual)
+	projectile.global_position = player.global_position + Vector3(0.0, 1.05, 0.0) + forward * 1.0
+	projectile.body_entered.connect(_on_projectile_body.bind(projectile))
+	add_child(projectile)
+	_active_projectiles.append(projectile)
+
+func _update_projectiles(delta: float) -> void:
+	for index: int in range(_active_projectiles.size() - 1, -1, -1):
+		var projectile: Area3D = _active_projectiles[index]
+		if not is_instance_valid(projectile):
+			_active_projectiles.remove_at(index)
+			continue
+		var life: float = float(projectile.get_meta("life", 0.0)) - delta
+		projectile.set_meta("life", life)
+		var direction: Vector3 = projectile.get_meta("direction", Vector3.FORWARD)
+		projectile.global_position += direction * 17.0 * delta
+		projectile.rotation.y += delta * 8.0
+		if life <= 0.0:
+			projectile.queue_free()
+			_active_projectiles.remove_at(index)
+
+func _on_projectile_body(body: Node3D, projectile: Area3D) -> void:
+	if body == player or not is_instance_valid(projectile):
+		return
+	if body.is_in_group(CRATE_GROUP):
+		body.queue_free()
+		projectile.queue_free()
+		var index: int = _active_projectiles.find(projectile)
+		if index >= 0:
+			_active_projectiles.remove_at(index)
 
 func _spawn_checkpoint(pos: Vector3) -> void:
 	var marker: MeshInstance3D = MeshInstance3D.new()
